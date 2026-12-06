@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euxo pipefail
+exec > >(tee /var/log/shipit-bootstrap.log) 2>&1
+
+# Docker
+dnf install -y docker
+systemctl enable --now docker
+
+# SSM Agent ships with Amazon Linux 2023; make sure it is enabled and running.
+systemctl enable --now amazon-ssm-agent
+
+# Deployment directory and script
+mkdir -p /opt/shipit
+cat > /opt/shipit/deploy.sh <<'SHIPIT_DEPLOY_EOF'
+${deploy_script}
+SHIPIT_DEPLOY_EOF
+chmod 750 /opt/shipit/deploy.sh
+
+# Verify the instance role can authenticate to ECR (logged, not fatal).
+if aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin ${registry} >/dev/null; then
+  echo "ECR login check: OK"
+else
+  echo "ECR login check: FAILED"
+fi
+
+echo "ShipIt bootstrap complete"
