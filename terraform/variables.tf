@@ -22,6 +22,18 @@ variable "github_repo" {
   default     = "shipit"
 }
 
+variable "github_owner_id" {
+  description = "Numeric GitHub owner ID (gh api users/<owner> --jq .id). Used in the immutable OIDC subject."
+  type        = number
+  default     = 118925593
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub repository ID (gh api repos/<owner>/<repo> --jq .id). Used in the immutable OIDC subject."
+  type        = number
+  default     = 1485405244
+}
+
 variable "github_branch" {
   description = "Branch allowed to assume the deploy role."
   type        = string
