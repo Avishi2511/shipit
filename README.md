@@ -111,7 +111,7 @@ The ECR repository is created with `force_delete`, so it is removed even though 
 
 ## Security design
 
-- GitHub's OIDC token is trusted only for `repo:Avishi2511/shipit:ref:refs/heads/main` with audience `sts.amazonaws.com`.
+- GitHub's OIDC token is trusted only for this repository's `main` branch with audience `sts.amazonaws.com`. The subject uses GitHub's immutable format with numeric IDs (`repo:<owner>@<owner-id>/<repo>@<repo-id>:ref:refs/heads/main`), so the trust survives a rename or transfer. Find the IDs with `gh api users/<owner> --jq .id` and `gh api repos/<owner>/<repo> --jq .id`, and set them in `github_owner_id` and `github_repo_id`.
 - The GitHub role can push to this ECR repository and run `ssm:SendCommand` against this instance and the `AWS-RunShellScript` document only.
 - The instance role has `AmazonSSMManagedInstanceCore` plus pull access to this ECR repository.
 - Wildcard resources exist only where the API does not support resource-level permissions: `ecr:GetAuthorizationToken` and `ssm:GetCommandInvocation`.
